@@ -1,0 +1,14 @@
+flowchart TD
+    A["请求到达"] --> B["JwtFilter 取 Authorization 头"]
+    B --> C{"是否有 Bearer token"}
+    C -->|"无或格式不对"| D["不设置认证 继续过滤链 最终 10006"]
+    C -->|"有"| E["验签"]
+    E --> F{"验签结果"}
+    F -->|"失败 过期或篡改"| D
+    F -->|"成功"| G["构造 AccountDto 作为 principal 写入角色 authority"]
+    G --> H["Spring Security 判断路径与角色"]
+    D --> H
+    H --> I{"权限判断"}
+    I -->|"未认证访问受保护路径"| J["AuthEntryPoint 返回 10006"]
+    I -->|"已认证但角色不足"| K["AccessDeniedHandler 返回 10000 权限不足"]
+    I -->|"通过"| L["进入 Controller 执行业务"]

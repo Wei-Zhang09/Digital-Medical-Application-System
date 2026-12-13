@@ -8,6 +8,7 @@
 #   04-测试/     测试用例、执行记录、接口清单、Postman 集合
 #   05-部署/     部署说明 + nginx.conf
 #   06-周志/     16 篇周志 md + 汇编 docx + 规划
+#   07-图表/     6 张 draw.io 原生图 + Mermaid 源 + PNG
 #   项目总结报告.docx / 项目总结.md
 #
 # 用法：bash scripts/package.sh
@@ -20,10 +21,14 @@ REPORT="$PROJ_ROOT/docs/report"
 
 echo "== 清理旧包 =="
 rm -rf "$STAGE"
-mkdir -p "$STAGE"/{01-报告,02-答辩,03-源码,04-测试,05-部署,06-周志}
+mkdir -p "$STAGE"/{01-报告,02-答辩,03-源码,04-测试,05-部署,06-周志,07-图表}
 
 echo "== 01 报告 =="
-cp "$REPORT/慧医数字医疗应用系统-项目分析与设计报告.docx" "$STAGE/01-报告/" 2>/dev/null || echo "  （缺 docx，先跑 python scripts/export_report.py）"
+if [ -f "$REPORT/.build/慧医数字医疗应用系统-项目分析与设计报告.docx" ]; then
+  cp "$REPORT/.build/慧医数字医疗应用系统-项目分析与设计报告.docx" "$STAGE/01-报告/"
+else
+  cp "$REPORT/慧医数字医疗应用系统-项目分析与设计报告.docx" "$STAGE/01-报告/" 2>/dev/null || echo "  （缺 docx，先跑 python scripts/export_report.py）"
+fi
 cp "$REPORT/慧医数字医疗应用系统-项目分析与设计报告.pdf" "$STAGE/01-报告/" 2>/dev/null || true
 
 echo "== 02 答辩 =="
@@ -33,7 +38,7 @@ cp "$REPORT/答辩提纲.md" "$STAGE/02-答辩/" 2>/dev/null || true
 echo "== 03 源码（git archive，只含受管文件）=="
 # git 是原生 Windows 程序，不认 /d/... 这种 MSYS 路径，必须先进目录再执行
 ( cd "$PROJ_ROOT" && git archive HEAD ) | tar -x -C "$STAGE/03-源码"
-rm -rf "$STAGE/03-源码/docs" "$STAGE/03-源码/.hermes"
+rm -rf "$STAGE/03-源码/docs/report" "$STAGE/03-源码/.hermes"
 
 echo "== 04 测试 =="
 for f in 测试用例.md 测试执行记录.md 接口清单.md postman-collection.json 回归验证清单.md; do
@@ -52,6 +57,11 @@ echo "== 06 周志 =="
 cp "$REPORT/周志规划.md" "$STAGE/06-周志/" 2>/dev/null || true
 cp "$REPORT/16篇周志汇编.docx" "$STAGE/06-周志/" 2>/dev/null || true
 cp "$REPORT"/周志/第*周.md "$STAGE/06-周志/" 2>/dev/null || true
+
+echo "== 07 图表 =="
+cp "$PROJ_ROOT"/docs/diagrams/*.drawio "$STAGE/07-图表/" 2>/dev/null || true
+cp "$PROJ_ROOT"/docs/diagrams/*.mmd "$STAGE/07-图表/" 2>/dev/null || true
+cp "$REPORT"/screenshots/diagrams/*.png "$STAGE/07-图表/" 2>/dev/null || true
 
 echo "== 总结 =="
 cp "$REPORT/项目总结报告.docx" "$STAGE/" 2>/dev/null || true

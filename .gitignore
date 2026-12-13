@@ -35,3 +35,6 @@ docs/report/*.zip
 
 # 本机数据库口令（不进仓库）
 **/application-local.properties
+
+# 报告重建时的临时构建目录（目标 docx 被 WPS 占用时先落这里）
+docs/report/.build/

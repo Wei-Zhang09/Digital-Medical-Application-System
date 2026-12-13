@@ -1,0 +1,7 @@
+flowchart TD
+    BROWSER["浏览器"] --> NGINX["Nginx 1.20.1 : 80"]
+    NGINX -->|"斜杠 静态 dist"| DIST["前端 dist 静态资源"]
+    NGINX -->|"^~ /api/ 反代"| JAR["Spring Boot jar : 8080"]
+    NGINX -->|"^~ /image/ 反代"| IMG["uploads 药品图片"]
+    JAR -->|"JDBC Druid"| MYSQL["MySQL 8.0 : 3306 / 3307"]
+    MYSQL --> DB["digital_medical_application_system 18 张表"]

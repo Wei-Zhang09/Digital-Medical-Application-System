@@ -1,0 +1,14 @@
+flowchart TD
+    A["用户打开登录页"] --> B["输入用户名与口令 POST /api/login"]
+    B --> C{"校验结果"}
+    C -->|"失败"| D["返回 10000 用户名或密码错误 停留登录页"]
+    C -->|"通过"| E["签发 JWT 载荷含 id uname role 前端存 localStorage"]
+    E --> F["带 token 请求 GET /api/permissions"]
+    F --> G{"token 是否有效"}
+    G -->|"无效或过期"| H["返回 10006 清本地状态回登录页"]
+    G -->|"有效"| I["后端按 role 查 role_permission 组装菜单树"]
+    I --> J["routeParse 翻译菜单树 动态 addRoute"]
+    J --> K["点击菜单进入模块 列表查询 分页加关键字"]
+    K --> L{"当前角色"}
+    L -->|"管理员"| M["可新增 修改 删除 弹窗表单加二次确认"]
+    L -->|"医师"| N["只能查询 药品可新增 改删按钮不显示 后端 RolesAllowed 拦截越权"]

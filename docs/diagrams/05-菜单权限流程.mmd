@@ -1,0 +1,12 @@
+flowchart TD
+    A["GET /api/permissions"] --> B["从 SecurityContext 取 principal.role"]
+    B --> C["不信任前端传参 防止越权拿别人菜单"]
+    C --> D["联表查询 permission 与 role_permission"]
+    D --> E["每行转成 PermissionModel 带 meta.title"]
+    E --> F["取 pid=0 的行作为根 Layout 与 404"]
+    F --> G["递归 selectChildren 按 pid 挂 children"]
+    G --> H{"是否 ROLE_1"}
+    H -->|"否"| I["把标题里的 管理 替换为 查询"]
+    H -->|"是"| J["保留 管理 标题"]
+    I --> K["返回 permissions 菜单树"]
+    J --> K

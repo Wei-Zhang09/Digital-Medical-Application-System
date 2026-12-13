@@ -24,10 +24,11 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CH_DIR = os.path.join(ROOT, "docs", "report", "chapters")
-OUT = os.path.join(ROOT, "docs", "report", "慧医数字医疗应用系统-项目分析与设计报告.docx")
+OUT = os.environ.get("REPORT_OUT") or os.path.join(ROOT, "docs", "report", "慧医数字医疗应用系统-项目分析与设计报告.docx")
 
 CHAPTERS = [
     "01-项目立项.md",
@@ -181,9 +182,19 @@ def add_image(doc, md_path, alt, base_dir):
         p = doc.add_paragraph()
         add_inline(p, "[图片缺失：%s]" % md_path, size=10, color=RGBColor(0xC0, 0x00, 0x00))
         return
+    # 按原始宽高比缩放：宽度上限 15.5cm，同时限制高度不超过 19cm，
+    # 避免竖长流程图被拉到超出 A4 正文高度（截图与 draw.io 导出图都适用）。
+    with Image.open(path) as im:
+        px_w, px_h = im.size
+    width = Cm(15.5)
+    height = Cm(15.5 * px_h / px_w)
+    max_height = Cm(19)
+    if height > max_height:
+        height = max_height
+        width = Cm(19 * px_w / px_h)
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.add_run().add_picture(path, width=Cm(15.5))
+    p.add_run().add_picture(path, width=width, height=height)
     if alt:
         cap = doc.add_paragraph()
         cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
