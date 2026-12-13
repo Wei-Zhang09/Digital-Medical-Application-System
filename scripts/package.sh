@@ -7,6 +7,7 @@
 #   03-源码/     git archive 导出的受管文件（自动排除 target/node_modules/.dev）
 #   04-测试/     测试用例、执行记录、接口清单、Postman 集合
 #   05-部署/     部署说明 + nginx.conf
+#   06-周志/     16 篇周志 md + 汇编 docx + 规划
 #   项目总结报告.docx / 项目总结.md
 #
 # 用法：bash scripts/package.sh
@@ -19,7 +20,7 @@ REPORT="$PROJ_ROOT/docs/report"
 
 echo "== 清理旧包 =="
 rm -rf "$STAGE"
-mkdir -p "$STAGE"/{01-报告,02-答辩,03-源码,04-测试,05-部署}
+mkdir -p "$STAGE"/{01-报告,02-答辩,03-源码,04-测试,05-部署,06-周志}
 
 echo "== 01 报告 =="
 cp "$REPORT/慧医数字医疗应用系统-项目分析与设计报告.docx" "$STAGE/01-报告/" 2>/dev/null || echo "  （缺 docx，先跑 python scripts/export_report.py）"
@@ -46,6 +47,11 @@ cp "$REPORT/启动说明.md" "$STAGE/05-部署/" 2>/dev/null || true
 cp "$REPORT/IDE启动说明.md" "$STAGE/05-部署/" 2>/dev/null || true
 mkdir -p "$STAGE/05-部署/deploy"
 cp "$PROJ_ROOT/deploy/nginx.conf" "$STAGE/05-部署/deploy/" 2>/dev/null || true
+
+echo "== 06 周志 =="
+cp "$REPORT/周志规划.md" "$STAGE/06-周志/" 2>/dev/null || true
+cp "$REPORT/16篇周志汇编.docx" "$STAGE/06-周志/" 2>/dev/null || true
+cp "$REPORT"/周志/第*周.md "$STAGE/06-周志/" 2>/dev/null || true
 
 echo "== 总结 =="
 cp "$REPORT/项目总结报告.docx" "$STAGE/" 2>/dev/null || true
