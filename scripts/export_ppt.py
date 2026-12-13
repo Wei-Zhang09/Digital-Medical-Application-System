@@ -193,7 +193,7 @@ def slide_agenda(prs, page):
     s = blank(prs)
     header(s, "今天讲四件事", "不铺功能清单，只讲清一条链路、两处扩展、一次部署和一轮测试")
     items = [
-        ("01", "系统能做什么", "9 个模块、两种角色、菜单与接口双重权限"),
+        ("01", "系统能做什么", "11 个菜单、两种角色、菜单与接口双重权限"),
         ("02", "核心链路怎么实现", "以药品为例：页面 → 接口 → 控制器 → 服务 → 映射 → 表"),
         ("03", "两处扩展", "首页数据面板（ECharts）、销售地点地图（高德 JS API）"),
         ("04", "怎么部署、怎么验证", "Nginx 反代 + 验收五下 + 35 条接口用例与 17 条单测"),
@@ -230,7 +230,7 @@ def slide_background(prs, page):
 
 def slide_modules(prs, page):
     s = blank(prs)
-    header(s, "系统能做什么：9 个模块，两种角色", "菜单由后端按角色下发，不是前端写死")
+    header(s, "系统能做什么：11 个菜单，两种角色", "菜单由后端按角色下发，不是前端写死")
     rows = [
         ["登录与权限", "JWT 登录、按角色下发菜单、接口级角色控制"],
         ["医生信息", "增删改查 + 同步建账号 + 重置口令"],
@@ -253,7 +253,7 @@ def slide_modules(prs, page):
                ["其余改删", "✓", "✗"]],
               col_widths=[2, 1, 1], size=12, row_h=0.42)
     textbox(s, Inches(8.7), Inches(4.6), Inches(3.9), Inches(1.4),
-            "菜单：管理员 9 项 / 医师 5 项\n接口：@RolesAllowed 强制拦截\n前端隐藏按钮只是体验优化",
+            "菜单：管理员 11 项 / 医师 8 项\n接口：@RolesAllowed 强制拦截\n前端隐藏按钮只是体验优化",
             size=12, color=GRAY, spacing=1.4)
     footer(s, page)
     return s
@@ -267,7 +267,7 @@ def slide_arch(prs, page):
         ("表现层", "Vue 2.6 + Element UI + Vue Router + Vuex", "页面渲染、表单校验、路由守卫、按角色渲染菜单"),
         ("接入层", "Nginx 1.20.1（生产）/ vue-cli dev server（开发）", "托管静态资源；反代 /api 与 /image"),
         ("应用层", "Spring Boot 2.5.3 + Spring Security + MyBatis", "认证鉴权、业务逻辑、参数校验、统一返回体"),
-        ("数据层", "MySQL 8.0 + Druid 连接池", "17 张表：主数据 + 权限"),
+        ("数据层", "MySQL 8.0 + Druid 连接池", "18 张表：主数据 + 权限 + 操作日志"),
     ]
     top = Inches(1.85)
     for name, stack, duty in layers:
@@ -285,7 +285,7 @@ def slide_arch(prs, page):
 
 def slide_db(prs, page):
     s = blank(prs)
-    header(s, "数据库：17 张表，三类关系", "权限靠 role_permission，药品与药店是多对多")
+    header(s, "数据库：18 张表，三类关系", "权限靠 role_permission，药品与药店是多对多")
     add_table(s, Inches(0.85), Inches(1.85), Inches(6.6),
               ["关系", "类型", "说明"],
               [["account ↔ doctor", "1 : 1", "医师与账号，删医师连带删账号"],
@@ -380,10 +380,10 @@ def slide_deploy(prs, page):
     add_table(s, Inches(0.85), Inches(1.85), Inches(6.4),
               ["#", "验收项", "结果"],
               [["1", "80 端口打开登录页，地址无 9092", "✓"],
-               ["2", "admin_1 登录，菜单 9 项", "✓"],
+               ["2", "admin_1 登录，菜单 9 项（首轮验收）", "✓"],
                ["3", "药品列表有种子数据", "✓ 6 行"],
                ["4", "新上传的图能显示", "✓ naturalWidth>0"],
-               ["5", "医师账号菜单变少", "✓ 5 项"]],
+               ["5", "医师账号菜单变少", "✓ 首轮 5 项 / 现 8 项"]],
               col_widths=[0.6, 5, 1.6], size=12, row_h=0.46)
 
     textbox(s, Inches(7.6), Inches(1.85), Inches(4.9), Inches(0.4), "一个只有真机才能发现的坑", size=14, bold=True, color=PRIMARY)
@@ -460,10 +460,10 @@ def slide_demo(prs, page):
     s = blank(prs)
     header(s, "现场演示：按这条线走 8 分钟", "每一步只做一次成功操作")
     steps = [
-        ("1  登录", "admin_1 / 123456，看完整菜单 9 项"),
+        ("1  登录", "admin_1 / 123456，看完整菜单 11 项"),
         ("2  药品", "查询 → 新增（选药店 + 传图）→ 修改 → 删除"),
         ("3  扩展", "首页数据面板；销售地点切地图、点标记"),
-        ("4  换人", "退出 → 王小明4125 登录，菜单只剩 5 项"),
+        ("4  换人", "退出 → 王小明4125 登录，8 项全为『查询』"),
         ("5  部署", "http://127.0.0.1/ 打开，地址里没有 9092"),
     ]
     top = Inches(1.9)
