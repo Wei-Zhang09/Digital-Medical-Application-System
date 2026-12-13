@@ -35,7 +35,14 @@ def add_inline(paragraph, text):
             paragraph.add_run(part)
 
 
-def render(doc, md_path):
+def render(doc, md_path, week_no):
+    # 周次行（标题已改成文章标题，周次单独标一行）
+    meta = doc.add_paragraph()
+    meta.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r = meta.add_run(f"第 {week_no:02d} 周")
+    r.font.size = Pt(10.5)
+    r.font.color.rgb = RGBColor(0x90, 0x93, 0x99)
+
     lines = open(md_path, encoding="utf-8").read().splitlines()
     for raw in lines:
         line = raw.rstrip()
@@ -58,6 +65,7 @@ def render(doc, md_path):
             add_inline(p, line[2:])
         else:
             p = doc.add_paragraph()
+            p.paragraph_format.first_line_indent = Pt(21)
             add_inline(p, line)
         # 正文统一行距与字号
         for run in doc.paragraphs[-1].runs:
@@ -87,8 +95,8 @@ def main():
     info.add_run("专业班级：软件工程 232\n学    号：2330142026\n姓    名：张伟\n指导教师：（由学院填写）\n")
     doc.add_page_break()
 
-    for f in files:
-        render(doc, f)
+    for i, f in enumerate(files, start=1):
+        render(doc, f, i)
     doc.save(OUT)
     print(f"已生成：{OUT}（{len(files)} 篇）")
 
