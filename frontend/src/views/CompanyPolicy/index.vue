@@ -10,6 +10,9 @@
           @keyup.enter.native="handleSearch"
           @clear="handleSearch"
         />
+        <el-select v-model="filterCompanyId" class="filter-select" placeholder="全部公司" clearable @change="handleSearch">
+          <el-option v-for="c in companies" :key="c.companyId" :label="c.companyName" :value="c.companyId" />
+        </el-select>
         <el-button type="primary" icon="el-icon-search" @click="handleSearch">查询</el-button>
         <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
         <el-button icon="el-icon-download" :loading="exporting" @click="handleExport">导出</el-button>
@@ -80,6 +83,7 @@ export default {
   mixins: [crudPage],
   data () {
     return {
+      filterCompanyId: null,
       exportModule: 'companyPolicy',
       companies: [],
       rules: {
@@ -94,6 +98,20 @@ export default {
     this.loadCompanies()
   },
   methods: {
+    handleReset () {
+      this.keyword = ''
+      this.filterCompanyId = null
+      this.pageNum = 1
+      this.fetchList()
+    },
+    buildExportParams () {
+      return {
+        keyword: this.keyword,
+        companyId: this.filterCompanyId,
+        sort: this.sort,
+        order: this.order
+      }
+    },
     loadCompanies () {
       getAllCompany().then(res => { this.companies = res.data.companies || [] }).catch(() => {})
     },
@@ -103,7 +121,7 @@ export default {
     },
     fetchList () {
       this.loading = true
-      getCompanyPolicyList(this.pageNum, this.pageSize, this.keyword, this.sort, this.order)
+      getCompanyPolicyList(this.pageNum, this.pageSize, this.keyword, this.filterCompanyId, this.sort, this.order)
         .then(res => {
           const page = res.data.companyPolicyPageInfo
           this.list = page.list
@@ -136,6 +154,9 @@ export default {
   align-items: center;
   gap: 8px;
   margin-bottom: 14px;
+}
+.filter-select {
+  width: 150px;
 }
 .search-input {
   width: 240px;

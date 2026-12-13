@@ -10,6 +10,9 @@
             <if test="title != null and title != ''">
                 AND title LIKE CONCAT('%', #{title}, '%')
             </if>
+            <if test="cityId != null">
+                AND city_id = #{cityId}
+            </if>
         </where>
         ORDER BY id DESC
     </select>

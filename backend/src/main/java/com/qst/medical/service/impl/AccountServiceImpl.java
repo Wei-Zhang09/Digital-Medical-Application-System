@@ -92,10 +92,10 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
-    public PageBean getAccountList(Integer pageNum, Integer pageSize, String keyword, String sort, String order) {
+    public PageBean getAccountList(Integer pageNum, Integer pageSize, String keyword, String utype, String sort, String order) {
         PageHelper.startPage(pageNum, pageSize, SortUtil.build("account", sort, order));
         String kw = (keyword == null || keyword.trim().isEmpty()) ? null : keyword.trim();
-        List<AccountDo> list = accountMapper.selectAccountPage(kw);
+        List<AccountDo> list = accountMapper.selectAccountPage(kw, utype);
         return PageUtil.toPageBean(list);
     }
 

@@ -22,9 +22,9 @@ public class SaleServiceImpl implements SaleService {
     private SaleMapper saleMapper;
 
     @Override
-    public PageBean getSaleList(Integer pageNum, Integer pageSize, String name, String sort, String order) {
+    public PageBean getSaleList(Integer pageNum, Integer pageSize, String name, String address, String sort, String order) {
         PageHelper.startPage(pageNum, pageSize, SortUtil.build("sale", sort, order));
-        return PageUtil.toPageBean(saleMapper.selectSale(name));
+        return PageUtil.toPageBean(saleMapper.selectSale(name, address));
     }
 
     @Override

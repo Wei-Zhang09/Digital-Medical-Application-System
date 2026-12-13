@@ -35,7 +35,7 @@ public interface AccountMapper {
     int deleteById(@Param("id") Long id);
 
     /** 账号列表（keyword 模糊匹配登录名/姓名，null 表示不过滤） */
-    java.util.List<AccountDo> selectAccountPage(@Param("keyword") String keyword);
+    java.util.List<AccountDo> selectAccountPage(@Param("keyword") String keyword, @Param("utype") String utype);
 
     /** 某角色下的账号数量（用于保护最后一个管理员） */
     int countByUtype(@Param("utype") String utype);

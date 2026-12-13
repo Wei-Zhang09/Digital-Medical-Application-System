@@ -25,10 +25,11 @@ public class MedicalPolicyController {
     public Msg getMedicalPolicyList(@PathVariable @Min(1) Integer pageNum,
                                     @PathVariable @Min(1) Integer pageSize,
                                     @RequestParam(required = false) String title,
+                           @RequestParam(required = false) Long cityId,
                            @RequestParam(required = false) String sort,
                            @RequestParam(required = false) String order) {
         return Msg.success().data("medicalPolicyPageInfo",
-                medicalPolicyService.getMedicalPolicyList(pageNum, pageSize, title, sort, order));
+                medicalPolicyService.getMedicalPolicyList(pageNum, pageSize, title, cityId, sort, order));
     }
 
     @ApiOperation("新增医保政策（管理员）")

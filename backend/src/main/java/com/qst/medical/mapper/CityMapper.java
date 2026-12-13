@@ -9,7 +9,7 @@ import java.util.List;
 @Mapper
 public interface CityMapper {
 
-    List<City> selectCity(@Param("cityNumber") Integer cityNumber);
+    List<City> selectCity(@Param("cityNumber") Integer cityNumber, @Param("cityName") String cityName);
 
     List<City> selectAllCity();
 

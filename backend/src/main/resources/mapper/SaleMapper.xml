@@ -10,6 +10,9 @@
             <if test="name != null and name != ''">
                 AND sale_name LIKE CONCAT('%', #{name}, '%')
             </if>
+            <if test="address != null and address != ''">
+                AND address LIKE CONCAT('%', #{address}, '%')
+            </if>
         </where>
         ORDER BY sale_id DESC
     </select>

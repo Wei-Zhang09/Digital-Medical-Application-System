@@ -10,6 +10,9 @@
             <if test="name != null and name != ''">
                 AND company_name LIKE CONCAT('%', #{name}, '%')
             </if>
+            <if test="phone != null and phone != ''">
+                AND company_phone LIKE CONCAT('%', #{phone}, '%')
+            </if>
         </where>
         ORDER BY company_id DESC
     </select>

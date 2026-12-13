@@ -27,9 +27,9 @@ public class MedicalPolicyServiceImpl implements MedicalPolicyService {
     private CityMapper cityMapper;
 
     @Override
-    public PageBean getMedicalPolicyList(Integer pageNum, Integer pageSize, String title, String sort, String order) {
+    public PageBean getMedicalPolicyList(Integer pageNum, Integer pageSize, String title, Long cityId, String sort, String order) {
         PageHelper.startPage(pageNum, pageSize, SortUtil.build("medicalPolicy", sort, order));
-        return PageUtil.toPageBean(medicalPolicyMapper.selectMedicalPolicy(title));
+        return PageUtil.toPageBean(medicalPolicyMapper.selectMedicalPolicy(title, cityId));
     }
 
     @Override

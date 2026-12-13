@@ -10,6 +10,9 @@
             <if test="title != null and title != ''">
                 AND title LIKE CONCAT('%', #{title}, '%')
             </if>
+            <if test="content != null and content != ''">
+                AND message LIKE CONCAT('%', #{content}, '%')
+            </if>
         </where>
         ORDER BY id DESC
     </select>

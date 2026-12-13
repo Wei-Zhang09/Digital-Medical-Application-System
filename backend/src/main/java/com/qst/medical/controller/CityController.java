@@ -28,10 +28,11 @@ public class CityController {
     public Msg getCityList(@PathVariable @Min(1) Integer pageNum,
                            @PathVariable @Min(1) Integer pageSize,
                            @RequestParam(required = false) Integer cityNumber,
+                           @RequestParam(required = false) String cityName,
                            @RequestParam(required = false) String sort,
                            @RequestParam(required = false) String order) {
         return Msg.success().data("cityPageInfo",
-                cityService.getCityList(pageNum, pageSize, cityNumber, sort, order));
+                cityService.getCityList(pageNum, pageSize, cityNumber, cityName, sort, order));
     }
 
     @ApiOperation("全部城市（下拉框用）")

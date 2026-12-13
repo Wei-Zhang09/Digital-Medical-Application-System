@@ -55,6 +55,9 @@
             <if test="keyword != null and keyword != ''">
                 (uname LIKE CONCAT('%', #{keyword}, '%') OR realname LIKE CONCAT('%', #{keyword}, '%'))
             </if>
+            <if test="utype != null and utype != ''">
+                AND utype = #{utype}
+            </if>
         </where>
         ORDER BY id ASC
     </select>

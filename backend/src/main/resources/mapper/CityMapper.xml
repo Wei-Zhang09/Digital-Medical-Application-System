@@ -13,6 +13,9 @@
             <if test="cityNumber != null">
                 AND c.city_number = #{cityNumber}
             </if>
+            <if test="cityName != null and cityName != ''">
+                AND r.MerName LIKE CONCAT('%', #{cityName}, '%')
+            </if>
         </where>
         ORDER BY c.city_id DESC
     </select>

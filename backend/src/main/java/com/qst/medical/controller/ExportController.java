@@ -81,6 +81,13 @@ public class ExportController {
                        @RequestParam(required = false) Integer levelId,
                        @RequestParam(required = false) Integer typeId,
                        @RequestParam(required = false) String drugInfo,
+                       @RequestParam(required = false) String phone,
+                       @RequestParam(required = false) String address,
+                       @RequestParam(required = false) String cityName,
+                       @RequestParam(required = false) Long cityId,
+                       @RequestParam(required = false) Long companyId,
+                       @RequestParam(required = false) String content,
+                       @RequestParam(required = false) String utype,
                        @RequestParam(required = false) String sort,
                        @RequestParam(required = false) String order,
                        HttpServletResponse response) throws IOException {
@@ -94,25 +101,25 @@ public class ExportController {
                 exportDrugs(response, name, drugInfo, sort, order);
                 break;
             case "company":
-                exportCompanies(response, name, sort, order);
+                exportCompanies(response, name, phone, sort, order);
                 break;
             case "sale":
-                exportSales(response, name, sort, order);
+                exportSales(response, name, address, sort, order);
                 break;
             case "city":
-                exportCities(response, cityNumber, sort, order);
+                exportCities(response, cityNumber, cityName, sort, order);
                 break;
             case "medicalPolicy":
-                exportMedicalPolicies(response, title, sort, order);
+                exportMedicalPolicies(response, title, cityId, sort, order);
                 break;
             case "companyPolicy":
-                exportCompanyPolicies(response, title, sort, order);
+                exportCompanyPolicies(response, title, companyId, sort, order);
                 break;
             case "material":
-                exportMaterials(response, title, sort, order);
+                exportMaterials(response, title, content, sort, order);
                 break;
             case "account":
-                exportAccounts(response, kw, sort, order);
+                exportAccounts(response, kw, utype, sort, order);
                 break;
             default:
                 throw new IllegalArgumentException("不支持的导出模块：" + module);
@@ -153,8 +160,8 @@ public class ExportController {
                 new String[]{"药名", "药品成分", "药品功能", "销售药店", "更新时间"}, rows);
     }
 
-    private void exportCompanies(HttpServletResponse resp, String name, String sort, String order) throws IOException {
-        PageBean page = companyService.getCompanyList(1, MAX_ROWS, name, sort, order);
+    private void exportCompanies(HttpServletResponse resp, String name, String phone, String sort, String order) throws IOException {
+        PageBean page = companyService.getCompanyList(1, MAX_ROWS, name, phone, sort, order);
         List<String[]> rows = new ArrayList<>();
         for (Object o : page.getList()) {
             Company c = (Company) o;
@@ -167,8 +174,8 @@ public class ExportController {
                 new String[]{"公司ID", "公司名称", "联系电话", "创建时间"}, rows);
     }
 
-    private void exportSales(HttpServletResponse resp, String name, String sort, String order) throws IOException {
-        PageBean page = saleService.getSaleList(1, MAX_ROWS, name, sort, order);
+    private void exportSales(HttpServletResponse resp, String name, String address, String sort, String order) throws IOException {
+        PageBean page = saleService.getSaleList(1, MAX_ROWS, name, address, sort, order);
         List<String[]> rows = new ArrayList<>();
         for (Object o : page.getList()) {
             Sale s = (Sale) o;
@@ -183,8 +190,8 @@ public class ExportController {
                 new String[]{"ID", "药店名称", "联系电话", "地址", "经度", "纬度", "创建时间"}, rows);
     }
 
-    private void exportCities(HttpServletResponse resp, Integer cityNumber, String sort, String order) throws IOException {
-        PageBean page = cityService.getCityList(1, MAX_ROWS, cityNumber, sort, order);
+    private void exportCities(HttpServletResponse resp, Integer cityNumber, String cityName, String sort, String order) throws IOException {
+        PageBean page = cityService.getCityList(1, MAX_ROWS, cityNumber, cityName, sort, order);
         List<String[]> rows = new ArrayList<>();
         for (Object o : page.getList()) {
             City c = (City) o;
@@ -197,8 +204,8 @@ public class ExportController {
                 new String[]{"城市ID", "行政区划代码", "城市名称", "创建时间"}, rows);
     }
 
-    private void exportMedicalPolicies(HttpServletResponse resp, String title, String sort, String order) throws IOException {
-        PageBean page = medicalPolicyService.getMedicalPolicyList(1, MAX_ROWS, title, sort, order);
+    private void exportMedicalPolicies(HttpServletResponse resp, String title, Long cityId, String sort, String order) throws IOException {
+        PageBean page = medicalPolicyService.getMedicalPolicyList(1, MAX_ROWS, title, cityId, sort, order);
         Map<Long, String> cityNames = cityNameMap();
         List<String[]> rows = new ArrayList<>();
         for (Object o : page.getList()) {
@@ -213,8 +220,8 @@ public class ExportController {
                 new String[]{"编号", "政策标题", "生效城市", "政策内容", "更新时间"}, rows);
     }
 
-    private void exportCompanyPolicies(HttpServletResponse resp, String title, String sort, String order) throws IOException {
-        PageBean page = companyPolicyService.getCompanyPolicyList(1, MAX_ROWS, title, sort, order);
+    private void exportCompanyPolicies(HttpServletResponse resp, String title, Long companyId, String sort, String order) throws IOException {
+        PageBean page = companyPolicyService.getCompanyPolicyList(1, MAX_ROWS, title, companyId, sort, order);
         Map<Long, String> companyNames = companyNameMap();
         List<String[]> rows = new ArrayList<>();
         for (Object o : page.getList()) {
@@ -229,8 +236,8 @@ public class ExportController {
                 new String[]{"编号", "政策标题", "所属医药公司", "政策内容", "更新时间"}, rows);
     }
 
-    private void exportMaterials(HttpServletResponse resp, String title, String sort, String order) throws IOException {
-        PageBean page = materialService.getMaterialList(1, MAX_ROWS, title, sort, order);
+    private void exportMaterials(HttpServletResponse resp, String title, String content, String sort, String order) throws IOException {
+        PageBean page = materialService.getMaterialList(1, MAX_ROWS, title, content, sort, order);
         List<String[]> rows = new ArrayList<>();
         for (Object o : page.getList()) {
             Material m = (Material) o;
@@ -243,8 +250,8 @@ public class ExportController {
                 new String[]{"编号", "标题", "内容", "更新时间"}, rows);
     }
 
-    private void exportAccounts(HttpServletResponse resp, String keyword, String sort, String order) throws IOException {
-        PageBean page = accountService.getAccountList(1, MAX_ROWS, keyword, sort, order);
+    private void exportAccounts(HttpServletResponse resp, String keyword, String utype, String sort, String order) throws IOException {
+        PageBean page = accountService.getAccountList(1, MAX_ROWS, keyword, utype, sort, order);
         List<String[]> rows = new ArrayList<>();
         for (Object o : page.getList()) {
             Account a = (Account) o;

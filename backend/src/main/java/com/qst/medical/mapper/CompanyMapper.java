@@ -9,7 +9,7 @@ import java.util.List;
 @Mapper
 public interface CompanyMapper {
 
-    List<Company> selectCompany(@Param("name") String name);
+    List<Company> selectCompany(@Param("name") String name, @Param("phone") String phone);
 
     List<Company> selectAllCompany();
 

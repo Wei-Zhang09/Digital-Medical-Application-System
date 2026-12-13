@@ -10,6 +10,10 @@
           @keyup.enter.native="handleSearch"
           @clear="handleSearch"
         />
+        <el-select v-model="filterUtype" class="filter-select" placeholder="全部角色" clearable @change="handleSearch">
+          <el-option label="管理员" value="ROLE_1" />
+          <el-option label="医师" value="ROLE_2" />
+        </el-select>
         <el-button type="primary" icon="el-icon-search" @click="handleSearch">查询</el-button>
         <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
         <el-button icon="el-icon-download" :loading="exporting" @click="handleExport">导出</el-button>
@@ -103,6 +107,7 @@ export default {
   mixins: [crudPage],
   data () {
     return {
+      filterUtype: '',
       idField: 'id',
       exportModule: 'account',
       rules: {
@@ -124,9 +129,23 @@ export default {
     this.fetchList()
   },
   methods: {
+    handleReset () {
+      this.keyword = ''
+      this.filterUtype = ''
+      this.pageNum = 1
+      this.fetchList()
+    },
+    buildExportParams () {
+      return {
+        keyword: this.keyword,
+        utype: this.filterUtype,
+        sort: this.sort,
+        order: this.order
+      }
+    },
     fetchList () {
       this.loading = true
-      getAccountList(this.pageNum, this.pageSize, this.keyword.trim(), this.sort, this.order)
+      getAccountList(this.pageNum, this.pageSize, this.keyword.trim(), this.filterUtype, this.sort, this.order)
         .then(res => {
           const page = res.data.accountPageInfo
           this.list = page.list
@@ -177,6 +196,9 @@ export default {
   align-items: center;
   gap: 8px;
   margin-bottom: 14px;
+}
+.filter-select {
+  width: 150px;
 }
 .search-input {
   width: 240px;

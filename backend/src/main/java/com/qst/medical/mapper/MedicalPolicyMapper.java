@@ -9,7 +9,7 @@ import java.util.List;
 @Mapper
 public interface MedicalPolicyMapper {
 
-    List<MedicalPolicy> selectMedicalPolicy(@Param("title") String title);
+    List<MedicalPolicy> selectMedicalPolicy(@Param("title") String title, @Param("cityId") Long cityId);
 
     MedicalPolicy selectById(@Param("id") Long id);
 

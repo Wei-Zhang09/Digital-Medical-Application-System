@@ -25,10 +25,11 @@ public class CompanyPolicyController {
     public Msg getCompanyPolicyList(@PathVariable @Min(1) Integer pageNum,
                                     @PathVariable @Min(1) Integer pageSize,
                                     @RequestParam(required = false) String title,
+                           @RequestParam(required = false) Long companyId,
                            @RequestParam(required = false) String sort,
                            @RequestParam(required = false) String order) {
         return Msg.success().data("companyPolicyPageInfo",
-                companyPolicyService.getCompanyPolicyList(pageNum, pageSize, title, sort, order));
+                companyPolicyService.getCompanyPolicyList(pageNum, pageSize, title, companyId, sort, order));
     }
 
     @ApiOperation("新增公司政策（管理员）")

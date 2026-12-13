@@ -10,6 +10,9 @@
           @keyup.enter.native="handleSearch"
           @clear="handleSearch"
         />
+        <el-select v-model="filterCityId" class="filter-select" placeholder="全部城市" clearable @change="handleSearch">
+          <el-option v-for="c in cities" :key="c.cityId" :label="c.cityName || ('城市 ' + c.cityNumber)" :value="c.cityId" />
+        </el-select>
         <el-button type="primary" icon="el-icon-search" @click="handleSearch">查询</el-button>
         <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
         <el-button icon="el-icon-download" :loading="exporting" @click="handleExport">导出</el-button>
@@ -80,6 +83,7 @@ export default {
   mixins: [crudPage],
   data () {
     return {
+      filterCityId: null,
       exportModule: 'medicalPolicy',
       cities: [],
       rules: {
@@ -94,6 +98,20 @@ export default {
     this.loadCities()
   },
   methods: {
+    handleReset () {
+      this.keyword = ''
+      this.filterCityId = null
+      this.pageNum = 1
+      this.fetchList()
+    },
+    buildExportParams () {
+      return {
+        keyword: this.keyword,
+        cityId: this.filterCityId,
+        sort: this.sort,
+        order: this.order
+      }
+    },
     loadCities () {
       getAllCity().then(res => { this.cities = res.data.cities || [] }).catch(() => {})
     },
@@ -104,7 +122,7 @@ export default {
     },
     fetchList () {
       this.loading = true
-      getMedicalPolicyList(this.pageNum, this.pageSize, this.keyword, this.sort, this.order)
+      getMedicalPolicyList(this.pageNum, this.pageSize, this.keyword, this.filterCityId, this.sort, this.order)
         .then(res => {
           const page = res.data.medicalPolicyPageInfo
           this.list = page.list
@@ -137,6 +155,9 @@ export default {
   align-items: center;
   gap: 8px;
   margin-bottom: 14px;
+}
+.filter-select {
+  width: 150px;
 }
 .search-input {
   width: 240px;

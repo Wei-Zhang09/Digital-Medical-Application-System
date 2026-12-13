@@ -24,9 +24,9 @@ public class CompanyPolicyServiceImpl implements CompanyPolicyService {
     private CompanyMapper companyMapper;
 
     @Override
-    public PageBean getCompanyPolicyList(Integer pageNum, Integer pageSize, String title, String sort, String order) {
+    public PageBean getCompanyPolicyList(Integer pageNum, Integer pageSize, String title, Long companyId, String sort, String order) {
         PageHelper.startPage(pageNum, pageSize, SortUtil.build("companyPolicy", sort, order));
-        return PageUtil.toPageBean(companyPolicyMapper.selectCompanyPolicy(title));
+        return PageUtil.toPageBean(companyPolicyMapper.selectCompanyPolicy(title, companyId));
     }
 
     @Override

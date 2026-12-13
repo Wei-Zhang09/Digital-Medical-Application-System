@@ -22,9 +22,9 @@ public class CityServiceImpl implements CityService {
     private CityMapper cityMapper;
 
     @Override
-    public PageBean getCityList(Integer pageNum, Integer pageSize, Integer cityNumber, String sort, String order) {
+    public PageBean getCityList(Integer pageNum, Integer pageSize, Integer cityNumber, String cityName, String sort, String order) {
         PageHelper.startPage(pageNum, pageSize, SortUtil.build("city", sort, order));
-        return PageUtil.toPageBean(cityMapper.selectCity(cityNumber));
+        return PageUtil.toPageBean(cityMapper.selectCity(cityNumber, cityName));
     }
 
     @Override

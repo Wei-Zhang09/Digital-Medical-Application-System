@@ -21,9 +21,9 @@ public class MaterialServiceImpl implements MaterialService {
     private MaterialMapper materialMapper;
 
     @Override
-    public PageBean getMaterialList(Integer pageNum, Integer pageSize, String title, String sort, String order) {
+    public PageBean getMaterialList(Integer pageNum, Integer pageSize, String title, String content, String sort, String order) {
         PageHelper.startPage(pageNum, pageSize, SortUtil.build("material", sort, order));
-        return PageUtil.toPageBean(materialMapper.selectMaterial(title));
+        return PageUtil.toPageBean(materialMapper.selectMaterial(title, content));
     }
 
     @Override

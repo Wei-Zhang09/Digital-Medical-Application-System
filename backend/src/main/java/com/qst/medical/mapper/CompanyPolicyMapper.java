@@ -9,7 +9,7 @@ import java.util.List;
 @Mapper
 public interface CompanyPolicyMapper {
 
-    List<CompanyPolicy> selectCompanyPolicy(@Param("title") String title);
+    List<CompanyPolicy> selectCompanyPolicy(@Param("title") String title, @Param("companyId") Long companyId);
 
     CompanyPolicy selectById(@Param("id") Long id);
 

@@ -22,9 +22,9 @@ public class CompanyServiceImpl implements CompanyService {
     private CompanyMapper companyMapper;
 
     @Override
-    public PageBean getCompanyList(Integer pageNum, Integer pageSize, String name, String sort, String order) {
+    public PageBean getCompanyList(Integer pageNum, Integer pageSize, String name, String phone, String sort, String order) {
         PageHelper.startPage(pageNum, pageSize, SortUtil.build("company", sort, order));
-        return PageUtil.toPageBean(companyMapper.selectCompany(name));
+        return PageUtil.toPageBean(companyMapper.selectCompany(name, phone));
     }
 
     @Override
