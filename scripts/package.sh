@@ -35,12 +35,15 @@ echo "== 03 源码（git archive，只含受管文件）=="
 rm -rf "$STAGE/03-源码/docs" "$STAGE/03-源码/.hermes"
 
 echo "== 04 测试 =="
-for f in 测试用例.md 测试执行记录.md 接口清单.md postman-collection.json; do
+for f in 测试用例.md 测试执行记录.md 接口清单.md postman-collection.json 回归验证清单.md; do
   cp "$REPORT/$f" "$STAGE/04-测试/" 2>/dev/null || true
 done
 
 echo "== 05 部署 =="
 cp "$REPORT/部署说明.md" "$STAGE/05-部署/" 2>/dev/null || true
+# docs/ 在 03-源码 里被排除，启动/回归文档必须单独带进交付包
+cp "$REPORT/启动说明.md" "$STAGE/05-部署/" 2>/dev/null || true
+cp "$REPORT/IDE启动说明.md" "$STAGE/05-部署/" 2>/dev/null || true
 mkdir -p "$STAGE/05-部署/deploy"
 cp "$PROJ_ROOT/deploy/nginx.conf" "$STAGE/05-部署/deploy/" 2>/dev/null || true
 
@@ -61,7 +64,8 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
             full = os.path.join(dirpath, f)
             rel = os.path.relpath(full, base)
             z.write(full, rel)
-print("entries:", len(zipfile.ZipFile(out).namelist()))
+with zipfile.ZipFile(out) as check:
+    print("entries:", len(check.namelist()))
 PY
 echo "已生成：$OUT"
 du -sh "$OUT"

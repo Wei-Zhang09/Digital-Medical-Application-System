@@ -11,7 +11,7 @@
 
 1. 确认服务在跑：`services.msc` 里看 MySQL09，或管理员命令行 `net start MySQL09`
 2. **双击 `scripts\导入数据库到本机MySQL.bat`**，按提示输入一次 root 密码
-   （脚本会依次建库、导入 `digital_medical_application_system.sql`、重置口令、加地图字段、改图片路径）
+   （脚本共 8 步：建库 → 导入主脚本 → 重置口令 → 地图经纬度 → 图片相对路径 → 医师只读菜单 → 账号管理菜单 → 操作日志表与菜单）
 3. 之后不用再管它，IDEA 直接启动后端即可
 
 `application.properties` 默认就指向 `127.0.0.1:3306`。
@@ -43,7 +43,7 @@ spring.datasource.password=你的口令
 - IDEA：`Run → Edit Configurations → Environment variables` 加 `DB_PORT=3307`
 - 命令行：`DB_PORT=3307 bash scripts/dev.sh`
 
-> 两个库互不影响。数据都已经导好（17 张表 + 种子数据），不需要重复导入。
+> 两个库互不影响。数据都已经导好（18 张表 + 种子数据），不需要重复导入。
 
 ## 1. 后端：IDEA
 
@@ -151,7 +151,7 @@ http://localhost:9092/#/user/login
 ## 3. 一次性准备清单（换新电脑时）
 
 1. 装 JDK 17、Node 22（项目内已有 `.dev\node22`，可直接复用整个 `.dev` 目录）
-2. 数据库：`bash scripts/db.sh start`，若数据目录是空的则先导入 `sql/digital_medical_application_system.sql`
+2. 数据库：`bash scripts/db.sh start`；若数据目录是空的，先导入 `sql/digital_medical_application_system.sql`，再依次执行 `sql/` 下 6 个增量脚本
 3. 种子图片：`bash scripts/seed-images.sh`
 4. 后端 `mvn clean package -DskipTests` 或 IDEA 里直接 Run
 5. 前端 `npm install`
