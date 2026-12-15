@@ -33,12 +33,17 @@ def is_week_table(tbl, parent):
         return False
 
 
-def harden(t):
-    """只禁止行内跨页拆分，不绑定整表（keepNext 会产生空白页）。"""
-    for row in t.rows:
+def harden(t, n=1):
+    """摘要行撑满整页（模板原版式），并禁止行内跨页拆分。"""
+    for i, row in enumerate(t.rows):
         trPr = row._tr.get_or_add_trPr()
-        for h in list(trPr.findall(qn("w:trHeight"))):
-            trPr.remove(h)
+        if i == 3:
+            h = trPr.find(qn("w:trHeight"))
+            if h is None:
+                h = OxmlElement("w:trHeight")
+                trPr.insert(0, h)
+            h.set(qn("w:val"), "10800" if n == 1 else "11766")
+            h.set(qn("w:hRule"), "atLeast")
         if trPr.find(qn("w:cantSplit")) is None:
             trPr.append(OxmlElement("w:cantSplit"))
 
@@ -99,8 +104,8 @@ def main():
     hardened = 0
     for el in list(body):
         if el.tag == qn("w:tbl") and is_week_table(el, doc.tables[0]._parent):
-            harden(Table(el, doc.tables[0]._parent))
             hardened += 1
+            harden(Table(el, doc.tables[0]._parent), hardened)
 
     # 2.5) 每张周志表从新页开始（一周一页），彻底避免一张表被分到两页
     for el in list(body):

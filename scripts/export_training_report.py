@@ -58,15 +58,21 @@ def set_cell(cell, text, size=10.5):
     return p
 
 
-def harden_table(t):
-    """防止周志表格某行被分页拆成两半（Word 默认允许行内断页）。
-    不设 keepNext：整表绑定会造成空白页，得不偿失。"""
-    for row in t.rows:
+FULL_PAGE_ROW = "10800"  # twips，约 19.1cm；A4 可用正文 13958，前 3 行 1153，留标题与页脚余量
+
+
+def harden_table(t, n=1):
+    """摘要行撑满整页（模板原版式），同时禁止行内断页。
+    配合表前分页，表格从页首开始，固定高度不会把行推到下一页。"""
+    for i, row in enumerate(t.rows):
         trPr = row._tr.get_or_add_trPr()
-        # 模板给摘要行设了约 20cm 的固定行高（预留手写空间），
-        # 配合 cantSplit 会把整行推到下一页造成表格割裂，必须去掉固定高度
-        for h in list(trPr.findall(qn("w:trHeight"))):
-            trPr.remove(h)
+        if i == 3:  # 项目内容摘要行
+            h = trPr.find(qn("w:trHeight"))
+            if h is None:
+                h = OxmlElement("w:trHeight")
+                trPr.insert(0, h)
+            h.set(qn("w:val"), FULL_PAGE_ROW if n == 1 else "11766")
+            h.set(qn("w:hRule"), "atLeast")
         if trPr.find(qn("w:cantSplit")) is None:
             trPr.append(OxmlElement("w:cantSplit"))
 
@@ -199,8 +205,8 @@ def main():
     existing = [doc.tables[2], doc.tables[3]]
     fill_week_table(existing[0], 1)
     fill_week_table(existing[1], 2)
-    harden_table(existing[0])
-    harden_table(existing[1])
+    harden_table(existing[0], 1)
+    harden_table(existing[1], 2)
 
     # 关键：相邻 <w:tbl> 之间没有 <w:p> 时 Word 会自动把表格合并成一张，
     # 长摘要行随后被分页切开。模板第 2 周表后本就有空段落，以它为锚点，
@@ -218,7 +224,7 @@ def main():
         from docx.table import Table
         tbl_obj = Table(new_tbl, doc.tables[0]._parent)
         fill_week_table(tbl_obj, n)
-        harden_table(tbl_obj)
+        harden_table(tbl_obj, n)
 
     # ---- 删除后半部分「分散实习」 ----
     body = doc.element.body
