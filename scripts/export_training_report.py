@@ -13,6 +13,7 @@ import os
 import sys
 import copy
 import datetime
+import re
 
 from docx import Document
 from docx.shared import Pt
@@ -53,10 +54,7 @@ def set_cell(cell, text, size=10.5):
     """清空单元格并写入文本，保留表格结构。"""
     cell.text = ""
     p = cell.paragraphs[0]
-    run = p.add_run(text)
-    run.font.size = Pt(size)
-    run.font.name = "宋体"
-    run._element.rPr.rFonts.set(qn("w:eastAsia"), "宋体")
+    style_run(p.add_run(text), size)
     return p
 
 
@@ -73,6 +71,41 @@ def harden_table(t):
             trPr.append(OxmlElement("w:cantSplit"))
 
 
+def style_run(run, size=12):
+    """宋体小四（12pt），中英文字体都显式指定。"""
+    run.font.size = Pt(size)
+    run.font.name = "宋体"
+    rPr = run._element.get_or_add_rPr()
+    rFonts = rPr.find(qn("w:rFonts"))
+    if rFonts is None:
+        rFonts = OxmlElement("w:rFonts")
+        rPr.insert(0, rFonts)
+    for attr in ("w:ascii", "w:hAnsi", "w:eastAsia"):
+        rFonts.set(qn(attr), "宋体")
+
+
+def split_summary(text):
+    """把单段摘要拆成「重点 / 难点 / 处理与收获」2-3 个自然段。"""
+    idx = text.find("难点：")
+    if idx < 0:
+        return [text.strip()]
+    first, rest = text[:idx].strip(), text[idx:].strip()
+    m = re.search(r"(?<=。)(处理是|收获是|体会是|结论是|最终|本周|回过头|另一个|做完|这周|最大的|从此|也)", rest)
+    if m and m.start() > 60:
+        return [first, rest[:m.start()].strip(), rest[m.start():].strip()]
+    return [first, rest]
+
+
+def set_cell_multiline(cell, parts, size=12):
+    """写入分段文本：宋体小四、首行缩进两字、段后 6pt。"""
+    cell.text = ""
+    for i, part in enumerate(parts):
+        para = cell.paragraphs[0] if i == 0 else cell.add_paragraph()
+        para.paragraph_format.first_line_indent = Pt(size * 2)
+        para.paragraph_format.space_after = Pt(6)
+        style_run(para.add_run(part), size)
+
+
 def week_range(n):
     start = datetime.date(2026, 9, 5) + datetime.timedelta(days=7 * (n - 1))
     end = start + datetime.timedelta(days=6)
@@ -82,16 +115,16 @@ def week_range(n):
 def fill_week_table(t, n):
     # 4x4：行0 日期/周次/实训地点/值；行1-3 标签 + 后三列合并为一个值格
     row0 = t.rows[0]
-    set_cell(row0.cells[0], "日期")
-    set_cell(row0.cells[1], f"第 {n} 周  {week_range(n)}")
-    set_cell(row0.cells[2], "实训地点")
-    set_cell(row0.cells[3], PLACE)
-    set_cell(t.rows[1].cells[0], "实训岗位")
-    set_cell(t.rows[1].cells[1], POST)
-    set_cell(t.rows[2].cells[0], "项目名称")
-    set_cell(t.rows[2].cells[1], PROJ)
-    set_cell(t.rows[3].cells[0], "项目内容摘要（难点、重点）")
-    set_cell(t.rows[3].cells[1], SUMMARIES[n - 1], size=9.5)
+    set_cell(row0.cells[0], "日期", size=12)
+    set_cell(row0.cells[1], f"第 {n} 周  {week_range(n)}", size=12)
+    set_cell(row0.cells[2], "实训地点", size=12)
+    set_cell(row0.cells[3], PLACE, size=12)
+    set_cell(t.rows[1].cells[0], "实训岗位", size=12)
+    set_cell(t.rows[1].cells[1], POST, size=12)
+    set_cell(t.rows[2].cells[0], "项目名称", size=12)
+    set_cell(t.rows[2].cells[1], PROJ, size=12)
+    set_cell(t.rows[3].cells[0], "项目内容摘要（难点、重点）", size=12)
+    set_cell_multiline(t.rows[3].cells[1], split_summary(SUMMARIES[n - 1]))
 
 
 def main():

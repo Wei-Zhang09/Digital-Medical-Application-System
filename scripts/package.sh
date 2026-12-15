@@ -30,7 +30,11 @@ else
   cp "$REPORT/慧医数字医疗应用系统-项目分析与设计报告.docx" "$STAGE/01-报告/" 2>/dev/null || echo "  （缺 docx，先跑 python scripts/export_report.py）"
 fi
 cp "$REPORT/慧医数字医疗应用系统-项目分析与设计报告.pdf" "$STAGE/01-报告/" 2>/dev/null || true
-cp "$REPORT/专业实训（集中）报告-软件工程232-2330142026-张伟.docx" "$STAGE/01-报告/" 2>/dev/null || true
+if [ -f "$REPORT/.build/专业实训（集中）报告-软件工程232-2330142026-张伟.docx" ]; then
+  cp "$REPORT/.build/专业实训（集中）报告-软件工程232-2330142026-张伟.docx" "$STAGE/01-报告/"
+else
+  cp "$REPORT/专业实训（集中）报告-软件工程232-2330142026-张伟.docx" "$STAGE/01-报告/" 2>/dev/null || true
+fi
 
 echo "== 02 答辩 =="
 cp "$REPORT/慧医数字医疗应用系统-答辩PPT.pptx" "$STAGE/02-答辩/" 2>/dev/null || echo "  （缺 PPT，先跑 python scripts/export_ppt.py）"

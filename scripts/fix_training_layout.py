@@ -15,6 +15,9 @@ from docx import Document
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.table import Table
+from docx.shared import Pt
+
+from export_training_report import SUMMARIES, split_summary, style_run
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ZIP = os.path.join(ROOT, "docs", "report", "软件工程232+2330142026+张伟.zip")
@@ -40,8 +43,38 @@ def harden(t):
             trPr.append(OxmlElement("w:cantSplit"))
 
 
+def apply_typography(doc):
+    """16 张周志表：摘要按「重点/难点/处理与收获」分段，全文宋体小四（12pt）。"""
+    parent = doc.tables[0]._parent
+    weeks = [Table(el, parent) for el in doc.element.body
+             if el.tag == qn("w:tbl") and is_week_table(el, parent)]
+    changed = 0
+    for n, t in enumerate(weeks, 1):
+        # 先重排摘要格
+        cell = t.rows[3].cells[1]
+        cell.text = ""
+        parts = split_summary(SUMMARIES[n - 1])
+        for i, part in enumerate(parts):
+            para = cell.paragraphs[0] if i == 0 else cell.add_paragraph()
+            para.paragraph_format.first_line_indent = Pt(24)
+            para.paragraph_format.space_after = Pt(6)
+            style_run(para.add_run(part), 12)
+        # 再把所有单元格已有文字统一宋体小四
+        seen = set()
+        for row in t.rows:
+            for c in row.cells:
+                if id(c._tc) in seen:
+                    continue
+                seen.add(id(c._tc))
+                for para in c.paragraphs:
+                    for run in para.runs:
+                        style_run(run, 12)
+        changed += 1
+    return changed, [len(split_summary(x)) for x in SUMMARIES]
+
+
 def main():
-    inp = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_IN
+    inp = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] else DEFAULT_IN
     out = sys.argv[2] if len(sys.argv) > 2 else DEFAULT_OUT
 
     if inp is None:
@@ -84,6 +117,8 @@ def main():
         if pPr.find(qn("w:pageBreakBefore")) is None:
             pPr.insert(0, OxmlElement("w:pageBreakBefore"))
 
+    typed, seg_counts = apply_typography(doc)
+
     # 3) 清理：连续空段落只留一个；删掉模板遗留的末尾分页符段
     removed_empty = 0
     removed_break = 0
@@ -109,7 +144,7 @@ def main():
             prev_empty = False
 
     doc.save(out)
-    print(f"补分隔段落 {inserted} 个，防拆周志表 {hardened} 张，\n清理空段落 {removed_empty} 个、分页符段 {removed_break} 个 -> {out}")
+    print(f"补分隔段落 {inserted} 个，防拆周志表 {hardened} 张，\n排版 {typed} 张周志（宋体小四，摘要分段 {seg_counts}），\n清理空段落 {removed_empty} 个、分页符段 {removed_break} 个 -> {out}")
 
 
 if __name__ == "__main__":
