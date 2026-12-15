@@ -16,6 +16,7 @@ import datetime
 
 from docx import Document
 from docx.shared import Pt
+from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -57,6 +58,19 @@ def set_cell(cell, text, size=10.5):
     run.font.name = "宋体"
     run._element.rPr.rFonts.set(qn("w:eastAsia"), "宋体")
     return p
+
+
+def harden_table(t):
+    """防止周志表格某行被分页拆成两半（Word 默认允许行内断页）。
+    不设 keepNext：整表绑定会造成空白页，得不偿失。"""
+    for row in t.rows:
+        trPr = row._tr.get_or_add_trPr()
+        # 模板给摘要行设了约 20cm 的固定行高（预留手写空间），
+        # 配合 cantSplit 会把整行推到下一页造成表格割裂，必须去掉固定高度
+        for h in list(trPr.findall(qn("w:trHeight"))):
+            trPr.remove(h)
+        if trPr.find(qn("w:cantSplit")) is None:
+            trPr.append(OxmlElement("w:cantSplit"))
 
 
 def week_range(n):
@@ -149,22 +163,29 @@ def main():
 
     # ---- 二、周志：由 2 张复制到 16 张 ----
     week_tbl = doc.tables[2]._tbl
-    anchor = doc.tables[3]._tbl  # 第 2 周表格，作为插入锚点
     existing = [doc.tables[2], doc.tables[3]]
     fill_week_table(existing[0], 1)
     fill_week_table(existing[1], 2)
+    harden_table(existing[0])
+    harden_table(existing[1])
+
+    # 关键：相邻 <w:tbl> 之间没有 <w:p> 时 Word 会自动把表格合并成一张，
+    # 长摘要行随后被分页切开。模板第 2 周表后本就有空段落，以它为锚点，
+    # 每插一张新表就紧跟一个段落，并把锚点移到该段落上。
+    anchor = existing[1]._tbl.getnext()
+    if anchor is None or anchor.tag != qn("w:p"):
+        anchor = OxmlElement("w:p")
+        existing[1]._tbl.addnext(anchor)
     for n in range(3, 17):
         new_tbl = copy.deepcopy(week_tbl)
         anchor.addnext(new_tbl)
-        anchor = new_tbl
-        # 从 XML 构造 Table 对象以复用填充逻辑
+        sep = OxmlElement("w:p")
+        new_tbl.addnext(sep)
+        anchor = sep
         from docx.table import Table
         tbl_obj = Table(new_tbl, doc.tables[0]._parent)
         fill_week_table(tbl_obj, n)
-        # 每周志表后补一个空段落做间隔
-        from docx.text.paragraph import Paragraph
-        p = doc.add_paragraph()._p
-        new_tbl.addnext(p)
+        harden_table(tbl_obj)
 
     # ---- 删除后半部分「分散实习」 ----
     body = doc.element.body
